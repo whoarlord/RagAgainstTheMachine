@@ -85,8 +85,20 @@ class FileParser:
                     for p in root.glob(pattern) if p.is_file()]
         return sorted(out)
 
-    def get_processed_file(self, file_path: str) -> list[Chunk]:
+    def get_chunk_file(self, file_path: str) -> list[Chunk]:
         base = self.processed_path.resolve()
         path = (base / file_path).resolve()
         with path.open(encoding="utf-8") as f:
             return [Chunk(**json.loads(line)) for line in f if line.strip()]
+
+    def get_tokenized_file(self, file_path: str) -> list[dict[str, float]]:
+        base = self.processed_path.resolve()
+        path = (base / file_path).resolve()
+        with path.open(encoding="utf-8") as f:
+            return [line for line in f if line.strip()]
+
+    def get_full_path(self, file_path: str) -> str:
+        base = self.processed_path.resolve()
+        path = (base / file_path).resolve()
+        dir = pathlib.Path.cwd()
+        return str(path.relative_to(dir))

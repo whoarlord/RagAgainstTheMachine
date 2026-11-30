@@ -47,3 +47,6 @@ class Chunk(BaseModel):
     file_path: str
     start: int
     end: int
+
+    def __str__(self):
+        return f"{self.file_path} [{self.start}:{self.end}]"
