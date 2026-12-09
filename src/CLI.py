@@ -1,4 +1,5 @@
 from src.Infrastructure import IndexerFactory, SearcherFactory
+from src.Domain.Models import UnansweredQuestion
 
 class CLI:
     def index(self, max_chunk_size: int):
@@ -9,9 +10,14 @@ class CLI:
     def search(self, query: str, k: int):
         factory = SearcherFactory()
         searcher = factory.create()
-        searcher.search(query, k)
+        unanswered_question = UnansweredQuestion(question=query)
+        result = searcher.search(unanswered_question, k)
+
 
     def search_dataset(self, dataset_path: str, k: int, save_directory: str):
+        searcher = DatasetSearcher()
+        questions = UnansweredQuestion()
+        searcher.search(questions, k, save_directory)
         pass
 
     def answer_dataset(self, student_search_results_path: str, save_directory: str):
