@@ -54,17 +54,31 @@ class FileIndexer:
 
     def chunking_md_file(self, max_chunk_size: int, file: str):
         file_text = self.corpus_reader.get_file(file)
+        return self.md_chunking(max_chunk_size, file, file_text, 1)
+
+    def md_chunking(self, max_chunk_size: int, file: str,
+                    file_text: str, level: int):
         chunks = []
-        level = 1
-        matches = list(re.finditer(r'^#{1,' + level + '}\s+(.*)$', file_text, re.MULTILINE))
+        matches = list(re.finditer(r'^#{1,' + str(level) + '}\s+(.*)$',
+                                   file_text, re.MULTILINE))
         for i, match in enumerate(matches):
             start = match.start()
             last = matches[i + 1].start() if i + 1 < len(matches) else len(file_text)
-            end = min(start + max_chunk_size, last)
-            chunks.extend(self._iterate_over_char(file_text, start, end, last, max_chunk_size, file))
+            actual_text = file_text[start:last]
+            if (len(matches) == 1 or level > 5):
+                end = min(start + max_chunk_size, last)
+                chunks.extend(self._iterate_over_char(file_text, start, end,
+                                                      last, max_chunk_size,
+                                                      file))
+                break
+            elif (len(actual_text) < max_chunk_size):
+                chunks.append(MinimalSource(file_path=file,
+                              first_character_index=start,
+                              last_character_index=last))
+            else:
+                chunks.extend(self.md_chunking(max_chunk_size, file,
+                                               actual_text, level + 1))
         return chunks
-    
-    def md_chunking(self, )
 
     def chunking_python_file(self, max_chunk_size: int, file: str):
         file_text = self.corpus_reader.get_file(file)
